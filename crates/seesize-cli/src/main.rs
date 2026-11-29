@@ -1,4 +1,5 @@
 use seesize_core::AnalyzeDirectoryError;
+use seesize_core::Node;
 use seesize_core::analyze_directory_space;
 use std::path::PathBuf;
 
@@ -23,6 +24,20 @@ fn print_error(err: &AnalyzeDirectoryError) {
     }
 }
 
+fn see_tree_node(tree_node: Vec<Node>) {
+    for node in tree_node {
+        println!("Name: {}", node.name.display());
+        match node.parent {
+            Some(parent) => println!("Parent: {}", parent.display()),
+            None => println!("I'm root"),
+        };
+        match node.error {
+            Some(err) => print_error(&err),
+            None => println!("No error"),
+        };
+    }
+}
+
 fn main() {
     let stdin = std::io::stdin();
     let mut line_readed = String::new();
@@ -34,10 +49,8 @@ fn main() {
 
     let path: PathBuf = line_readed.trim().into();
 
-    let result = analyze_directory_space(&path);
-
-    match result {
-        Ok(_) => println!("Directory opened successfully."),
+    match analyze_directory_space(&path) {
+        Ok(tree_node) => see_tree_node(tree_node),
         Err(err) => print_error(&err),
     }
 }
