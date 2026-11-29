@@ -148,7 +148,6 @@ pub fn analyze_directory_space(path: &Path) -> Result<Vec<Node>, AnalyzeDirector
     }
 }
 
-#[cfg(windows)]
 #[cfg(test)]
 mod tests {
     use std::fs::{self};
@@ -156,6 +155,7 @@ mod tests {
 
     use super::*;
 
+    #[cfg(windows)]
     #[test]
     fn permission_denied() {
         assert!(matches!(
@@ -163,6 +163,8 @@ mod tests {
             Err(AnalyzeDirectoryError::PermissionDenied)
         ))
     }
+
+    #[cfg(windows)]
     #[test]
     fn not_adirectory() {
         assert!(matches!(
@@ -170,6 +172,8 @@ mod tests {
             Err(AnalyzeDirectoryError::NotADirectory)
         ))
     }
+
+    #[cfg(windows)]
     #[test]
     fn not_found() {
         assert!(matches!(
