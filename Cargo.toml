@@ -4,3 +4,4 @@ members = ["crates/*"]
 
 [workspace.dependencies]
 seesize-core = { version = "0.1.0", path = "crates/seesize-core" }
+tempfile = "3.27.0"
