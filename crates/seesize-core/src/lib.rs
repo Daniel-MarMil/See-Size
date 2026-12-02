@@ -30,6 +30,11 @@ fn calculate_error(err: Error) -> AnalyzeDirectoryError {
     }
 }
 
+fn set_error_in_node(tree_node: &mut [Node], position: usize, err: Error) {
+    let node: &mut Node = &mut tree_node[position];
+    node.error = Some(calculate_error(err));
+}
+
 fn add_node(node: Node, tree_node: &mut Vec<Node>) -> usize {
     let position = tree_node.len();
     tree_node.push(node);
@@ -67,10 +72,7 @@ fn create_child_nodes(
                     list_dir.push((dir_entry.path(), position));
                 }
             }
-            Err(err) => {
-                let node: &mut Node = &mut tree_node[position_dir];
-                node.error = Some(calculate_error(err));
-            }
+            Err(err) => set_error_in_node(tree_node, position_dir, err),
         }
     }
 }
@@ -90,13 +92,8 @@ fn create_sub_node(
     let path = dir.0;
     let position_dir = dir.1;
     match std::fs::read_dir(&path) {
-        Ok(dir_read) => {
-            create_child_nodes(dir_read, &path, tree_node, list_dir, position_dir);
-        }
-        Err(err) => {
-            let node: &mut Node = &mut tree_node[position_dir];
-            node.error = Some(calculate_error(err));
-        }
+        Ok(dir_read) => create_child_nodes(dir_read, &path, tree_node, list_dir, position_dir),
+        Err(err) => set_error_in_node(tree_node, position_dir, err),
     }
 }
 
