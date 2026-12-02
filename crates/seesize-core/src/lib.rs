@@ -67,9 +67,13 @@ fn create_child_nodes(
                     create_node(dir_entry.file_name(), Some(parent_path.to_path_buf()), None),
                     tree_node,
                 );
-                if dir_entry.path().is_dir() && !dir_entry.path().is_symlink() {
-                    // It's a dir
-                    list_dir.push((dir_entry.path(), position));
+                match dir_entry.file_type() {
+                    Ok(file_type) => {
+                        if file_type.is_dir() {
+                            list_dir.push((dir_entry.path(), position));
+                        }
+                    }
+                    Err(err) => set_error_in_node(tree_node, position, err),
                 }
             }
             Err(err) => set_error_in_node(tree_node, position_dir, err),
