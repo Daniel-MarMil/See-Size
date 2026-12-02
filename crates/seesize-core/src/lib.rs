@@ -30,8 +30,10 @@ fn calculate_error(err: Error) -> AnalyzeDirectoryError {
     }
 }
 
-fn add_node(node: Node, tree_node: &mut Vec<Node>) {
-    tree_node.push(node)
+fn add_node(node: Node, tree_node: &mut Vec<Node>) -> usize {
+    let position = tree_node.len();
+    tree_node.push(node);
+    position
 }
 
 fn create_node(
@@ -63,14 +65,14 @@ fn create_sub_node(
             for entry in dir_read {
                 match entry {
                     Ok(dir_entry) => {
-                        if dir_entry.path().is_dir() && !dir_entry.path().is_symlink() {
-                            // It's a dir
-                            list_dir.push((dir_entry.path(), tree_node.len()));
-                        }
-                        add_node(
+                        let position = add_node(
                             create_node(dir_entry.file_name(), Some(path.clone()), None),
                             tree_node,
-                        )
+                        );
+                        if dir_entry.path().is_dir() && !dir_entry.path().is_symlink() {
+                            // It's a dir
+                            list_dir.push((dir_entry.path(), position));
+                        }
                     }
                     Err(err) => {
                         if let Some(value) = tree_node.get_mut(localitation) {
@@ -93,14 +95,14 @@ fn generate_tree_node(dir: ReadDir, fatherpath: PathBuf, tree_node: &mut Vec<Nod
     for entry in dir {
         match entry {
             Ok(dir_entry) => {
-                if dir_entry.path().is_dir() && !dir_entry.path().is_symlink() {
-                    // It's a dir
-                    list_dir.push((dir_entry.path(), tree_node.len()));
-                }
-                add_node(
+                let position = add_node(
                     create_node(dir_entry.file_name(), Some(fatherpath.clone()), None),
                     tree_node,
                 );
+                if dir_entry.path().is_dir() && !dir_entry.path().is_symlink() {
+                    // It's a dir
+                    list_dir.push((dir_entry.path(), position));
+                }
             }
             Err(err) => {
                 if let Some(value) = tree_node.get_mut(0) {
