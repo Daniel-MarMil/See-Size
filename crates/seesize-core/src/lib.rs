@@ -30,9 +30,8 @@ fn calculate_error(err: Error) -> AnalyzeDirectoryError {
     }
 }
 
-fn add_node(node: Node, tree_node: &mut Vec<Node>, sub_father: &mut usize) {
-    tree_node.push(node);
-    *sub_father += 1;
+fn add_node(node: Node, tree_node: &mut Vec<Node>) {
+    tree_node.push(node)
 }
 
 fn create_node(
@@ -48,25 +47,14 @@ fn create_node(
 }
 
 fn init_create_tree_node(dir: ReadDir, initpath: &OsString, tree_node: &mut Vec<Node>) {
-    let mut sub_father_indice: usize = 0;
-    add_node(
-        create_node(initpath.clone(), None, None),
-        tree_node,
-        &mut sub_father_indice,
-    );
-    generate_tree_node(
-        dir,
-        PathBuf::from(initpath),
-        tree_node,
-        &mut sub_father_indice,
-    )
+    add_node(create_node(initpath.clone(), None, None), tree_node);
+    generate_tree_node(dir, PathBuf::from(initpath), tree_node)
 }
 
 fn create_sub_node(
     dir: (PathBuf, usize),
     tree_node: &mut Vec<Node>,
     list_dir: &mut Vec<(PathBuf, usize)>,
-    sub_father: &mut usize,
 ) {
     let path = dir.0;
     let localitation = dir.1;
@@ -77,12 +65,11 @@ fn create_sub_node(
                     Ok(dir_entry) => {
                         if dir_entry.path().is_dir() && !dir_entry.path().is_symlink() {
                             // It's a dir
-                            list_dir.push((dir_entry.path(), *sub_father));
+                            list_dir.push((dir_entry.path(), tree_node.len()));
                         }
                         add_node(
                             create_node(dir_entry.file_name(), Some(path.clone()), None),
                             tree_node,
-                            sub_father,
                         )
                     }
                     Err(err) => {
@@ -101,24 +88,18 @@ fn create_sub_node(
     }
 }
 
-fn generate_tree_node(
-    dir: ReadDir,
-    fatherpath: PathBuf,
-    tree_node: &mut Vec<Node>,
-    sub_father: &mut usize,
-) {
+fn generate_tree_node(dir: ReadDir, fatherpath: PathBuf, tree_node: &mut Vec<Node>) {
     let mut list_dir: Vec<(PathBuf, usize)> = Vec::new();
     for entry in dir {
         match entry {
             Ok(dir_entry) => {
                 if dir_entry.path().is_dir() && !dir_entry.path().is_symlink() {
                     // It's a dir
-                    list_dir.push((dir_entry.path(), *sub_father));
+                    list_dir.push((dir_entry.path(), tree_node.len()));
                 }
                 add_node(
                     create_node(dir_entry.file_name(), Some(fatherpath.clone()), None),
                     tree_node,
-                    sub_father,
                 );
             }
             Err(err) => {
@@ -130,7 +111,7 @@ fn generate_tree_node(
     }
 
     while let Some(dir) = list_dir.pop() {
-        create_sub_node(dir, tree_node, &mut list_dir, sub_father);
+        create_sub_node(dir, tree_node, &mut list_dir);
     }
 }
 
