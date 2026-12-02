@@ -49,8 +49,8 @@ fn create_node(
 }
 
 fn init_create_tree_node(dir: ReadDir, initpath: &OsString, tree_node: &mut Vec<Node>) {
-    add_node(create_node(initpath.clone(), None, None), tree_node);
-    generate_tree_node(dir, PathBuf::from(initpath), tree_node)
+    let position = add_node(create_node(initpath.clone(), None, None), tree_node);
+    generate_tree_node(dir, PathBuf::from(initpath), tree_node, position)
 }
 
 fn create_sub_node(
@@ -59,7 +59,7 @@ fn create_sub_node(
     list_dir: &mut Vec<(PathBuf, usize)>,
 ) {
     let path = dir.0;
-    let localitation = dir.1;
+    let position_dir = dir.1;
     match std::fs::read_dir(&path) {
         Ok(dir_read) => {
             for entry in dir_read {
@@ -75,22 +75,25 @@ fn create_sub_node(
                         }
                     }
                     Err(err) => {
-                        if let Some(value) = tree_node.get_mut(localitation) {
-                            value.error = Some(calculate_error(err))
-                        }
+                        let node: &mut Node = &mut tree_node[position_dir];
+                        node.error = Some(calculate_error(err));
                     }
                 }
             }
         }
         Err(err) => {
-            if let Some(value) = tree_node.get_mut(localitation) {
-                value.error = Some(calculate_error(err))
-            }
+            let node: &mut Node = &mut tree_node[position_dir];
+            node.error = Some(calculate_error(err));
         }
     }
 }
 
-fn generate_tree_node(dir: ReadDir, fatherpath: PathBuf, tree_node: &mut Vec<Node>) {
+fn generate_tree_node(
+    dir: ReadDir,
+    fatherpath: PathBuf,
+    tree_node: &mut Vec<Node>,
+    position_dir: usize,
+) {
     let mut list_dir: Vec<(PathBuf, usize)> = Vec::new();
     for entry in dir {
         match entry {
@@ -105,9 +108,8 @@ fn generate_tree_node(dir: ReadDir, fatherpath: PathBuf, tree_node: &mut Vec<Nod
                 }
             }
             Err(err) => {
-                if let Some(value) = tree_node.get_mut(0) {
-                    value.error = Some(calculate_error(err))
-                }
+                let node: &mut Node = &mut tree_node[position_dir];
+                node.error = Some(calculate_error(err));
             }
         }
     }
