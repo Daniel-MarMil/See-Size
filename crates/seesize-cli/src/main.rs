@@ -24,15 +24,15 @@ fn print_error(err: &AnalyzeDirectoryError) {
     }
 }
 
-fn see_tree_node(tree_node: Vec<Node>) {
+fn see_all_tree_node(tree_node: &[Node]) {
     for node in tree_node {
         println!("Name: {}", node.name.display());
         match node.parent {
-            Some(parent) => println!("Parent: {}", parent.display()),
+            Some(parent) => println!("Parent: {}", parent),
             None => println!("I'm root"),
         };
-        match node.error {
-            Some(err) => print_error(&err),
+        match &node.error {
+            Some(err) => print_error(err),
             None => println!("No error"),
         };
     }
@@ -50,7 +50,7 @@ fn main() {
     let path: PathBuf = line_readed.trim().into();
 
     match analyze_directory_space(&path) {
-        Ok(tree_node) => see_tree_node(tree_node),
+        Ok(tree_node) => see_all_tree_node(tree_node.see_all_tree_node()),
         Err(err) => print_error(&err),
     }
 }
