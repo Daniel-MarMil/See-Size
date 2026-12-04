@@ -14,6 +14,7 @@ pub enum AnalyzeDirectoryError {
     UnexpectedError(Error),
 }
 
+#[derive(Debug)]
 pub struct Node {
     pub name: OsString,
     pub parent: Option<PathBuf>,
