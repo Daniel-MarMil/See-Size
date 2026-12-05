@@ -49,12 +49,12 @@ impl TreeNodeFiles {
 
     fn node_path_create(&self, position: usize) -> PathBuf {
         let mut node_path: PathBuf = PathBuf::new();
-        let mut actual_position = Some(position);
+        let mut current_position = Some(position);
         let mut list_position: Vec<usize> = Vec::new();
 
-        while let Some(position_tree) = actual_position {
+        while let Some(position_tree) = current_position {
             list_position.push(position_tree);
-            actual_position = self.tree_nodes[position_tree].parent;
+            current_position = self.tree_nodes[position_tree].parent;
         }
 
         while let Some(position_tree) = list_position.pop() {
