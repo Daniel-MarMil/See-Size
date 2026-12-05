@@ -15,6 +15,11 @@ pub enum AnalyzeDirectoryError {
 }
 
 #[derive(Debug)]
+pub enum NodePathError {
+    OutOfRange,
+}
+
+#[derive(Debug)]
 pub struct Node {
     pub name: OsString,
     pub parent: Option<usize>,
@@ -40,6 +45,30 @@ pub struct TreeNodeFiles {
 impl TreeNodeFiles {
     pub fn see_all_tree_node(&self) -> &[Node] {
         &self.tree_nodes
+    }
+
+    fn node_path_create(&self, position: usize) -> PathBuf {
+        let mut node_path: PathBuf = PathBuf::new();
+        let mut actual_position = Some(position);
+        let mut list_position: Vec<usize> = Vec::new();
+
+        while let Some(position_tree) = actual_position {
+            list_position.push(position_tree);
+            actual_position = self.tree_nodes[position_tree].parent;
+        }
+
+        while let Some(position_tree) = list_position.pop() {
+            node_path.push(&self.tree_nodes[position_tree].name);
+        }
+
+        node_path
+    }
+
+    pub fn node_path(&self, position: usize) -> Result<PathBuf, NodePathError> {
+        match self.tree_nodes.get(position) {
+            None => Err(NodePathError::OutOfRange),
+            Some(_) => Ok(self.node_path_create(position)),
+        }
     }
 }
 
